@@ -1,0 +1,153 @@
+:root {
+    /* Base Palette */
+    --bg: #05070A;
+    --card: #0D1117;
+    --text: #F0F6FC;
+    --dim: #8B949E;
+    --border: rgba(255,255,255,0.08);
+    
+    /* Semantic Colors */
+    --safe: #238636;
+    --warn: #d29922;
+    --danger: #f85149;
+    --primary: #58a6ff;
+    
+    /* Dynamic Accent (Changes via JS) */
+    --accent: var(--primary);
+    --glow: rgba(88, 166, 255, 0.1);
+    --card-bg: var(--card);
+}
+
+body.light-mode {
+    --bg: #F6F8FA;
+    --card: #FFFFFF;
+    --text: #3c4552;
+    --dim: #636c76;
+    --border: rgba(0,0,0,0.08);
+    --card-bg: var(--bg);
+}
+
+/* State-Based Overrides */
+.level-relaxed { --accent: var(--safe); --glow: rgba(35, 134, 54, 0.1); }
+.level-mid { --accent: var(--warn); --glow: rgba(210, 153, 34, 0.15); }
+.level-panic { --accent: var(--danger); --glow: rgba(248, 81, 73, 0.25); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; cursor: default; }
+
+body { 
+    background: var(--bg); 
+    color: var(--text); 
+    font-family: 'Inter', sans-serif; 
+    overflow-x: hidden;
+    min-height: 100vh;
+    transition: background-color 0.5s ease;
+}
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.space { font-family: 'Space Grotesk', sans-serif; }
+
+/* Textures & Backgrounds */
+.grain {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: url('https://grainy-gradients.vercel.app/noise.svg');
+    opacity: 0.05; pointer-events: none; z-index: 10;
+}
+
+.glow-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% -20%, var(--glow), transparent 70%);
+    z-index: -1; transition: background-color 0.8s ease;
+}
+
+/* Navbar */
+.navbar { display: flex; justify-content: space-between; align-items: center; padding: 2rem 0; }
+.brand { font-family: 'Space Grotesk'; font-weight: 700; letter-spacing: 2px; font-size: 0.8rem; }
+.brand span { color: var(--accent); transition: color 0.4s; }
+
+.segmented-control {
+    display: flex; background: var(--card); border: 1px solid var(--border);
+    padding: 4px; border-radius: 8px; position: relative; width: 100px;
+}
+
+.indicator {
+    position: absolute; width: 44px; height: 24px; background: var(--border);
+    border-radius: 4px; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.t-btn { flex: 1; border: none; background: none; color: var(--dim); font-size: 0.6rem; font-weight: 800; z-index: 1; cursor: pointer; }
+.t-btn.active { color: var(--text); }
+
+/* Dashboard Grid */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 0.8fr;
+    gap: 1.5rem;
+    padding-bottom: 4rem;
+}
+
+.card { 
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 24px; 
+    padding: 2rem; display: flex; flex-direction: column; position: relative;
+    backdrop-filter: blur(10px); transition: border-color 0.4s, box-shadow 0.4s;
+}
+
+/* Make key text inside cards follow current slider accent color */
+.card .stat-val,
+.card .card-label,
+.gauge-data h2,
+.gauge-data p,
+.card .badge {
+    color: var(--accent);
+}
+
+.card-label { font-size: 0.6rem; font-weight: 800; color: var(--dim); letter-spacing: 2px; margin-bottom: 1.5rem; }
+
+/* Gauge Styles */
+.gauge-wrap { position: relative; width: 180px; height: 180px; margin: 0 auto; }
+.gauge-track { fill: none; stroke: var(--border); stroke-width: 6; }
+.gauge-fill { 
+    fill: none; stroke: var(--accent); stroke-width: 6; 
+    stroke-dasharray: 264; stroke-dashoffset: 264; 
+    transition: stroke-dashoffset 1s ease, stroke 0.4s;
+    stroke-linecap: round;
+}
+.gauge-data { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+.gauge-data h2 { font-size: 3.5rem; letter-spacing: -2px; }
+
+/* Inputs */
+.field { margin-bottom: 1.5rem; }
+label { display: block; font-size: 0.65rem; font-weight: 600; color: var(--dim); margin-bottom: 0.5rem; }
+input[type="number"] {
+    width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--border);
+    font-size: 1.5rem; color: var(--text); padding: 0.5rem 0; font-family: 'JetBrains Mono';
+}
+input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 10px; cursor: pointer; }
+
+/* KPIs */
+.stat-group { margin-bottom: 1.5rem; }
+.stat-val { font-size: 1.8rem; font-weight: 700; color: var(--text); }
+
+/* --- PANIC MODE ANIMATIONS --- */
+.level-panic .glow-bg { animation: alarm-pulse 2s infinite ease-in-out; }
+.level-panic .gauge-fill { filter: drop-shadow(0 0 8px var(--danger)); }
+.level-panic .stat-group.urgent .stat-val { color: var(--danger); text-shadow: 0 0 10px rgba(248, 81, 73, 0.3); }
+.level-panic .card { border-color: rgba(248, 81, 73, 0.2); }
+
+@keyframes alarm-pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.8; }
+}
+
+.badge { 
+    align-self: center; margin-top: 1.5rem; padding: 6px 12px; 
+    font-size: 0.6rem; font-weight: 800; border-radius: 4px; 
+    background: var(--border); color: var(--accent); border: 1px solid var(--accent);
+}
+
+.status-bar { display: flex; align-items: center; gap: 8px; font-size: 0.6rem; font-weight: 800; color: var(--dim); margin-bottom: 1rem; }
+.pulse-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 8px var(--accent); }
+
+@media (max-width: 900px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+}
